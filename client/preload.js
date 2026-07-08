@@ -9,5 +9,7 @@ contextBridge.exposeInMainWorld('api', {
   exportResults: (params) => ipcRenderer.invoke('export-results', params),
   openFolder: (dir) => ipcRenderer.invoke('open-folder', dir),
   getThumbnail: (filePath, width) => ipcRenderer.invoke('get-thumbnail', { filePath, width }),
+  showInFolder: (filePath) => ipcRenderer.invoke('show-in-folder', filePath),
+  openFile: (filePath) => ipcRenderer.invoke('open-file', filePath),
   onScanEvent: (cb) => ipcRenderer.on('scan-event', (e, data) => cb(data)),
 });

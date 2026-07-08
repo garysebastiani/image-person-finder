@@ -177,6 +177,16 @@ ipcMain.handle('open-folder', async (e, dir) => {
   shell.openPath(dir);
 });
 
+// Ouvre l'Explorateur Windows avec le fichier sélectionné.
+ipcMain.handle('show-in-folder', async (e, filePath) => {
+  shell.showItemInFolder(filePath);
+});
+
+// Ouvre la photo dans la visionneuse par défaut.
+ipcMain.handle('open-file', async (e, filePath) => {
+  shell.openPath(filePath);
+});
+
 // Vignettes : décodage + redimensionnement dans le processus principal, avec
 // cache — la galerie n'a plus à charger les photos en pleine résolution.
 const thumbCache = new Map();

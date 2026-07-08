@@ -116,6 +116,14 @@ details summary { cursor: pointer; font-weight: 600; font-size: .95em; }
 .badge.sur { background: #2e7d32; }
 .badge.confirme { background: #1565c0; }
 
+.lien-fichier {
+  color: #1565c0;
+  text-decoration: none;
+  word-break: break-all;
+}
+.lien-fichier:hover { text-decoration: underline; }
+#verif-canvas, .galerie img.cliquable { cursor: pointer; }
+
 #erreur {
   position: fixed;
   bottom: 18px;

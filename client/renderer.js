@@ -149,8 +149,25 @@ function afficherVerification() {
   const position = etat.aVerifier.filter((i, k) => k < etat.verifCourant && etat.photos[i].verdict !== 'a_verifier').length;
   $('verif-compteur').textContent =
     `Photo ${etat.verifCourant + 1} sur ${etat.aVerifier.length} à vérifier — le visage le plus ressemblant est encadré en rouge`;
-  $('verif-detail').textContent =
-    `${photo.path} — score : ${photo.score.toFixed(3)} — ${photo.n_faces} visage(s) détecté(s)`;
+
+  // Chemin cliquable : ouvre l'Explorateur sur le fichier, pour vérifier la
+  // photo dans son contexte (visionneuse, photos voisines de la même série…).
+  const detail = $('verif-detail');
+  detail.innerHTML = '';
+  const lien = document.createElement('a');
+  lien.href = '#';
+  lien.className = 'lien-fichier';
+  lien.title = "Afficher ce fichier dans l'Explorateur Windows";
+  lien.textContent = `📂 ${photo.path}`;
+  lien.addEventListener('click', (ev) => { ev.preventDefault(); window.api.showInFolder(photo.path); });
+  detail.appendChild(lien);
+  detail.appendChild(document.createTextNode(
+    ` — score : ${photo.score.toFixed(3)} — ${photo.n_faces} visage(s) détecté(s)`));
+
+  // Clic sur la photo : ouverture dans la visionneuse par défaut (pleine résolution).
+  const canvasVerif = $('verif-canvas');
+  canvasVerif.title = 'Ouvrir la photo dans la visionneuse';
+  canvasVerif.onclick = () => window.api.openFile(photo.path);
 
   const img = new Image();
   img.onload = () => {
@@ -226,7 +243,16 @@ function afficherResultats() {
       ? '<span class="badge sur">MATCH SÛR</span>'
       : '<span class="badge confirme">CONFIRMÉ</span>';
     div.innerHTML = `<div class="thumb-attente"></div>` +
-      `<div class="legende">${badge}<br>${p.path.split(/[\\/]/).pop()} — ${p.score.toFixed(3)}</div>`;
+      `<div class="legende">${badge}<br></div>`;
+    const legende = div.querySelector('.legende');
+    const lien = document.createElement('a');
+    lien.href = '#';
+    lien.className = 'lien-fichier';
+    lien.title = "Afficher ce fichier dans l'Explorateur Windows";
+    lien.textContent = `📂 ${p.path.split(/[\\/]/).pop()}`;
+    lien.addEventListener('click', (ev) => { ev.preventDefault(); window.api.showInFolder(p.path); });
+    legende.appendChild(lien);
+    legende.appendChild(document.createTextNode(` — ${p.score.toFixed(3)}`));
     galerie.appendChild(div);
     imgs.push({ placeholder: div.firstChild, path: p.path });
   }
@@ -246,6 +272,9 @@ async function remplirVignettes(imgs) {
       if (dataUrl && t.placeholder.isConnected) {
         const img = document.createElement('img');
         img.src = dataUrl;
+        img.title = 'Ouvrir la photo dans la visionneuse';
+        img.className = 'cliquable';
+        img.addEventListener('click', () => window.api.openFile(t.path));
         t.placeholder.replaceWith(img);
       }
     }
