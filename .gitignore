@@ -8,3 +8,16 @@ __pycache__/
 # Environnements Python locaux
 venv/
 .venv/
+
+# Fichiers cachés de l'Explorateur Windows
+Thumbs.db
+desktop.ini
+
+# Intermédiaires PyInstaller (recompilation de scan_json.exe)
+build/
+*.spec
+
+# Sorties d'analyse du script CLI (régénérables, données personnelles)
+resultats.csv
+rapport*.html
+matches/
