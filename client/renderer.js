@@ -154,19 +154,31 @@ function afficherVerification() {
 
   const img = new Image();
   img.onload = () => {
+    // Canvas plafonné à 1600 px : largement suffisant à l'écran, et bien plus
+    // rapide à dessiner que les 12-30 Mpx d'origine.
+    const MAX = 1600;
+    const echelle = Math.min(1, MAX / Math.max(img.naturalWidth, img.naturalHeight));
     const canvas = $('verif-canvas');
-    canvas.width = img.naturalWidth;
-    canvas.height = img.naturalHeight;
+    canvas.width = Math.round(img.naturalWidth * echelle);
+    canvas.height = Math.round(img.naturalHeight * echelle);
     const ctx = canvas.getContext('2d');
-    ctx.drawImage(img, 0, 0);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
     if (photo.bbox) {
-      const [x1, y1, x2, y2] = photo.bbox;
+      const [x1, y1, x2, y2] = photo.bbox.map(v => v * echelle);
       ctx.strokeStyle = 'red';
-      ctx.lineWidth = Math.max(4, Math.round(img.naturalWidth / 300));
+      ctx.lineWidth = Math.max(3, Math.round(canvas.width / 300));
       ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
     }
   };
   img.src = fileUrl(photo.path);
+
+  // Précharge la photo suivante pendant que l'utilisateur juge celle-ci.
+  const suivant = etat.aVerifier
+    .slice(etat.verifCourant + 1)
+    .find(i => etat.photos[i].verdict === 'a_verifier');
+  if (suivant !== undefined) {
+    new Image().src = fileUrl(etat.photos[suivant].path);
+  }
 }
 
 function repondreVerification(verdict) {
@@ -203,16 +215,42 @@ function afficherResultats() {
   const gagnants = etat.photos
     .filter(p => p.verdict === 'match_sur' || p.verdict === 'match_confirme')
     .sort((a, b) => b.score - a.score);
+  // L'écran s'affiche immédiatement avec des cases vides ; les vignettes
+  // (générées côté processus principal, jamais la photo pleine résolution)
+  // arrivent ensuite en flux, quelques-unes à la fois.
+  const imgs = [];
   for (const p of gagnants) {
     const div = document.createElement('div');
     div.className = 'vignette';
     const badge = p.verdict === 'match_sur'
       ? '<span class="badge sur">MATCH SÛR</span>'
       : '<span class="badge confirme">CONFIRMÉ</span>';
-    div.innerHTML = `<img loading="lazy" src="${fileUrl(p.path)}">` +
+    div.innerHTML = `<div class="thumb-attente"></div>` +
       `<div class="legende">${badge}<br>${p.path.split(/[\\/]/).pop()} — ${p.score.toFixed(3)}</div>`;
     galerie.appendChild(div);
+    imgs.push({ placeholder: div.firstChild, path: p.path });
   }
+  remplirVignettes(imgs);
+}
+
+let vignettesGeneration = 0;
+async function remplirVignettes(imgs) {
+  const generation = ++vignettesGeneration;   // annule le remplissage précédent
+  const CONCURRENCE = 4;
+  let index = 0;
+  async function ouvrier() {
+    while (index < imgs.length && generation === vignettesGeneration) {
+      const t = imgs[index++];
+      const dataUrl = await window.api.getThumbnail(t.path, 320);
+      if (generation !== vignettesGeneration) return;
+      if (dataUrl && t.placeholder.isConnected) {
+        const img = document.createElement('img');
+        img.src = dataUrl;
+        t.placeholder.replaceWith(img);
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: CONCURRENCE }, ouvrier));
 }
 
 $('btn-verifier-encore').addEventListener('click', () => {

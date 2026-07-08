@@ -93,6 +93,16 @@ details summary { cursor: pointer; font-weight: 600; font-size: .95em; }
   border: 1px solid #e2e2e2;
 }
 .galerie img { width: 100%; height: 150px; object-fit: cover; display: block; }
+.galerie .thumb-attente {
+  width: 100%;
+  height: 150px;
+  background: linear-gradient(110deg, #ececec 40%, #f7f7f7 50%, #ececec 60%);
+  background-size: 200% 100%;
+  animation: chatoiement 1.2s linear infinite;
+}
+@keyframes chatoiement {
+  to { background-position: -200% 0; }
+}
 .galerie .legende { padding: 6px 8px; font-size: .78em; word-break: break-all; }
 .galerie .badge {
   display: inline-block;

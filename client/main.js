@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, nativeImage } = require('electron');
 const { spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
@@ -175,4 +175,27 @@ ipcMain.handle('export-results', async (e, { outputDir, matches, csvRows }) => {
 
 ipcMain.handle('open-folder', async (e, dir) => {
   shell.openPath(dir);
+});
+
+// Vignettes : décodage + redimensionnement dans le processus principal, avec
+// cache — la galerie n'a plus à charger les photos en pleine résolution.
+const thumbCache = new Map();
+const THUMB_CACHE_MAX = 600;
+
+ipcMain.handle('get-thumbnail', async (e, { filePath, width }) => {
+  const w = width || 320;
+  const cle = `${filePath}|${w}`;
+  if (thumbCache.has(cle)) return thumbCache.get(cle);
+  try {
+    const img = nativeImage.createFromPath(filePath);
+    if (img.isEmpty()) return null;
+    const dataUrl = img.resize({ width: w, quality: 'good' }).toDataURL();
+    if (thumbCache.size >= THUMB_CACHE_MAX) {
+      thumbCache.delete(thumbCache.keys().next().value);
+    }
+    thumbCache.set(cle, dataUrl);
+    return dataUrl;
+  } catch {
+    return null;
+  }
 });
