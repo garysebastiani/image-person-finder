@@ -1,0 +1,10 @@
+# Dépendances et artefacts de build (regénérables)
+client/node_modules/
+client/dist/
+client/backend/
+__pycache__/
+*.pyc
+
+# Environnements Python locaux
+venv/
+.venv/

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Détection de personne dans des photos</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>🔍 Détection de personne dans des photos</h1>
+    <p class="sous-titre">Tout est traité en local — aucune photo ne quitte cet ordinateur.</p>
+  </header>
+
+  <!-- Étape 1 : configuration -->
+  <section id="ecran-config">
+    <div class="carte">
+      <h2>1. Photo de référence</h2>
+      <p>Une photo où le visage de la personne recherchée est net et de face.</p>
+      <div class="ligne">
+        <button id="btn-reference">Choisir la photo…</button>
+        <img id="apercu-reference" class="cache" alt="">
+        <span id="nom-reference" class="chemin"></span>
+      </div>
+    </div>
+
+    <div class="carte">
+      <h2>2. Dossiers à analyser</h2>
+      <p>Les sous-dossiers sont inclus automatiquement.</p>
+      <div class="ligne">
+        <button id="btn-dossiers">Ajouter un ou des dossiers…</button>
+        <button id="btn-vider" class="secondaire cache">Vider la liste</button>
+      </div>
+      <ul id="liste-dossiers"></ul>
+    </div>
+
+    <div class="carte repliable">
+      <details>
+        <summary>Réglages avancés</summary>
+        <div class="reglages">
+          <label>Seuil « match sûr » <input type="number" id="seuil-sur" value="0.45" min="0" max="1" step="0.05"></label>
+          <label>Seuil « à vérifier » <input type="number" id="seuil-gris" value="0.20" min="0" max="1" step="0.05"></label>
+          <label>Résolution de détection <input type="number" id="det-size" value="1280" min="640" max="2560" step="320"></label>
+        </div>
+        <p class="aide">Les photos dont le score est entre les deux seuils vous seront proposées pour vérification visuelle.</p>
+      </details>
+    </div>
+
+    <div class="actions">
+      <button id="btn-analyser" class="principal" disabled>Lancer l'analyse</button>
+    </div>
+  </section>
+
+  <!-- Étape 2 : progression -->
+  <section id="ecran-progression" class="cache">
+    <div class="carte">
+      <h2>Analyse en cours…</h2>
+      <p id="progression-texte">Chargement du modèle de reconnaissance (long au premier lancement)…</p>
+      <div class="barre"><div id="barre-remplissage"></div></div>
+      <p id="progression-stats"></p>
+      <div class="actions">
+        <button id="btn-annuler" class="secondaire">Annuler</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Étape 3 : vérification des photos non sûres -->
+  <section id="ecran-verification" class="cache">
+    <div class="carte">
+      <h2>Vérification : est-ce bien la personne recherchée ?</h2>
+      <p id="verif-compteur"></p>
+      <div id="verif-zone">
+        <canvas id="verif-canvas"></canvas>
+      </div>
+      <p id="verif-detail" class="chemin"></p>
+      <div class="actions">
+        <button id="btn-oui" class="valider">✔ Oui, c'est la personne</button>
+        <button id="btn-non" class="rejeter">✘ Non</button>
+        <button id="btn-passer" class="secondaire">Je ne sais pas (classer « à revoir »)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Étape 4 : résultats -->
+  <section id="ecran-resultats" class="cache">
+    <div class="carte">
+      <h2>Résultats</h2>
+      <p id="resume-final"></p>
+      <div class="actions">
+        <button id="btn-verifier-encore" class="secondaire cache">Reprendre la vérification des photos incertaines</button>
+        <button id="btn-exporter" class="principal">Enregistrer les résultats…</button>
+        <button id="btn-recommencer" class="secondaire">Nouvelle analyse</button>
+      </div>
+      <p id="export-info" class="aide"></p>
+    </div>
+    <div class="carte">
+      <h3>Photos où la personne apparaît <span id="compte-galerie"></span></h3>
+      <div id="galerie" class="galerie"></div>
+    </div>
+  </section>
+
+  <div id="erreur" class="cache"></div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
